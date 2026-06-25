@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "API + FRONT",
+    "Projects": [
+      {
+        "Path": "JwtAuthApi\\JwtAuthApi.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "JwtAuthFront\\JwtAuthFront.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

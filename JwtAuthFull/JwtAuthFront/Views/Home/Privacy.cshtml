@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Segurança";
+}
+
+<div class="dashboard-page security-page">
+    <div class="container py-4">
+        <div class="security-hero">
+            <div>
+                <span class="eyebrow">Boas práticas do projeto</span>
+                <h1>Camadas de segurança implementadas</h1>
+                <p>
+                    Esta página resume os pontos técnicos que sustentam a autenticação JWT,
+                    a renovação de sessão e o controle de acesso por perfil.
+                </p>
+            </div>
+            <div class="security-hero-icon security-hero-logo-wrap">
+                <img src="~/images/logo-aedb.png" alt="Logo AEDB" class="dashboard-aedb-logo" />
+            </div>
+        </div>
+
+        <div class="security-grid mt-4">
+            <div class="security-card">
+                <span class="security-kicker">JWT</span>
+                <h3>JWT Stateless</h3>
+                <p>O backend valida o token enviado no header Authorization sem depender de sessão no servidor.</p>
+            </div>
+            <div class="security-card">
+                <span class="security-kicker">REF</span>
+                <h3>Refresh Token</h3>
+                <p>Permite renovar o access token quando necessário, mantendo a experiência do usuário.</p>
+            </div>
+            <div class="security-card">
+                <span class="security-kicker">ROLE</span>
+                <h3>Roles</h3>
+                <p>Usuários com perfil admin têm permissões diferentes de usuários comuns.</p>
+            </div>
+            <div class="security-card">
+                <span class="security-kicker">API</span>
+                <h3>Endpoints protegidos</h3>
+                <p>Rotas como listagem e remoção de usuários exigem autenticação e autorização.</p>
+            </div>
+            <div class="security-card">
+                <span class="security-kicker">HASH</span>
+                <h3>BCrypt</h3>
+                <p>As senhas são armazenadas com hash, evitando texto puro no banco de dados.</p>
+            </div>
+            <div class="security-card">
+                <span class="security-kicker">DB</span>
+                <h3>Backend + Banco</h3>
+                <p>O frontend não acessa o banco diretamente; a persistência fica concentrada na API.</p>
+            </div>
+        </div>
+    </div>
+</div>

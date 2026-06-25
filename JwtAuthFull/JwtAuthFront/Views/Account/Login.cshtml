@@ -1,0 +1,94 @@
+@model JwtAuthFront.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-shell">
+    <section class="auth-hero">
+        <div class="eyebrow">Sistema de Autenticação JWT</div>
+        <h1>Acesso seguro com JWT.</h1>
+        <p>
+            Autenticação, renovação de sessão, perfis de acesso e endpoints protegidos em um único painel.
+        </p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <span class="feature-kicker">RF01</span>
+                <strong>Login seguro</strong>
+                <small>Validação pela API.</small>
+            </div>
+            <div class="feature-card">
+                <span class="feature-kicker">RF04</span>
+                <strong>Refresh token</strong>
+                <small>Renovação da sessão.</small>
+            </div>
+            <div class="feature-card">
+                <span class="feature-kicker">RF05</span>
+                <strong>Roles</strong>
+                <small>Perfis de acesso.</small>
+            </div>
+            <div class="feature-card">
+                <span class="feature-kicker">RF06</span>
+                <strong>Autorização</strong>
+                <small>Permissões por rota.</small>
+            </div>
+        </div>
+
+        <div class="auth-flow-mini">
+            <span>Login</span>
+            <b>→</b>
+            <span>JWT</span>
+            <b>→</b>
+            <span>Endpoint</span>
+            <b>→</b>
+            <span>Permissão</span>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <div class="auth-mark-large">JWT</div>
+                <h1 class="auth-title">Acesso Seguro</h1>
+                <p class="auth-subtitle">Entre para gerar um access token e acessar o painel protegido.</p>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+
+            @if (ViewBag.Erro != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Erro</div>
+            }
+
+            <form asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label"></label>
+                    <input asp-for="Username" class="form-control custom-input" placeholder="Digite seu usuário" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" type="password" class="form-control custom-input" placeholder="Digite sua senha" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 auth-btn">Entrar no sistema</button>
+
+                <div class="text-center mt-3">
+                    <a asp-action="Register" class="link-clean">Criar nova conta</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+<img src="~/images/aedb-unidombosco.png" alt="AEDB UniDomBosco" class="auth-institutional-logo" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,88 @@
+@model JwtAuthFront.Models.RegisterUserViewModel
+
+@{
+    ViewData["Title"] = "Cadastrar usuário";
+}
+
+<div class="auth-shell register-shell">
+    <section class="auth-hero">
+        <div class="eyebrow">Cadastro e Roles</div>
+        <h1>Cadastro com controle por perfil.</h1>
+        <p>
+            Escolha entre usuário comum e administrador para demonstrar a autorização por roles.
+        </p>
+
+        <div class="role-demo-grid">
+            <div class="role-demo-card">
+                <div class="role-demo-kicker">USER</div>
+                <h3>Usuário</h3>
+                <p>Acessa painel e recursos protegidos.</p>
+            </div>
+            <div class="role-demo-card admin">
+                <div class="role-demo-kicker admin">ADMIN</div>
+                <h3>Administrador</h3>
+                <p>Gerencia usuários e ações restritas.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <div class="auth-mark-large">JWT</div>
+                <h1 class="auth-title">Criar conta</h1>
+                <p class="auth-subtitle">Cadastre um novo usuário para testar roles e autorização.</p>
+            </div>
+
+            @if (ViewBag.Erro != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Erro</div>
+            }
+
+            <form asp-action="Register" method="post">
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label"></label>
+                    <input asp-for="Username" class="form-control custom-input" placeholder="Digite o usuário" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" type="password" class="form-control custom-input" placeholder="Mínimo 8 caracteres" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <label class="form-label">Perfil</label>
+                <div class="role-select-grid mb-3">
+                    <label class="role-option">
+                        <input asp-for="Role" type="radio" value="user" checked />
+                        <span>
+                            <strong>Usuário</strong>
+                            <small>Acesso protegido básico</small>
+                        </span>
+                    </label>
+                    <label class="role-option">
+                        <input asp-for="Role" type="radio" value="admin" />
+                        <span>
+                            <strong>Administrador</strong>
+                            <small>Permissão de gerenciamento</small>
+                        </span>
+                    </label>
+                </div>
+                <span asp-validation-for="Role" class="text-danger"></span>
+
+                <button type="submit" class="btn btn-primary w-100 auth-btn">Cadastrar usuário</button>
+
+                <div class="text-center mt-3">
+                    <a asp-action="Login" class="link-clean">Voltar para login</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+<img src="~/images/aedb-unidombosco.png" alt="AEDB UniDomBosco" class="auth-institutional-logo" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,318 @@
+@model JwtAuthFront.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var accessToken = Model.AccessToken ?? "";
+    var refreshToken = Model.RefreshToken ?? "";
+    var accessPreview = accessToken.Length > 58
+        ? accessToken.Substring(0, 34) + "..." + accessToken.Substring(accessToken.Length - 18)
+        : accessToken;
+    var refreshPreview = refreshToken.Length > 46
+        ? refreshToken.Substring(0, 28) + "..." + refreshToken.Substring(refreshToken.Length - 14)
+        : refreshToken;
+    var isAdmin = string.Equals(Model.Role, "admin", StringComparison.OrdinalIgnoreCase);
+    var roleLabel = isAdmin ? "Administrador" : "Usuário";
+}
+
+<div class="dashboard-page">
+    <div class="container py-4">
+        <section class="dashboard-hero mb-4">
+            <div class="dashboard-hero-content">
+                <span class="eyebrow">Secure Access Dashboard</span>
+                <h1>Bem-vindo, @Model.Username</h1>
+                <p>
+                    Sessão autenticada com JWT. O sistema demonstra login, refresh token,
+                    roles e autorização por endpoint.
+                </p>
+                <div class="hero-actions">
+                    <span class="status-pill success">● Access token ativo</span>
+                    <span class="status-pill @(isAdmin ? "danger" : "primary")">@roleLabel</span>
+                </div>
+            </div>
+            <div class="dashboard-hero-panel institutional-panel">
+                <img src="~/images/logo-aedb.png" alt="Logo AEDB" class="dashboard-aedb-logo" />
+            </div>
+        </section>
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success">@Model.Message</div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-danger">@Model.Error</div>
+        }
+
+        <section class="metric-grid mb-4">
+            <div class="metric-card">
+                <span class="metric-kicker">USR</span>
+                <small>Usuário logado</small>
+                <strong>@Model.Username</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-kicker">ROLE</span>
+                <small>Role atual</small>
+                <strong>@roleLabel</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-kicker">EXP</span>
+                <small>Expiração</small>
+                <strong>@Model.ExpiresAt</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-kicker">REF</span>
+                <small>Refresh token</small>
+                <strong>Disponível</strong>
+            </div>
+        </section>
+
+        <section class="system-card mb-4">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Fluxo principal</span>
+                    <h2>Fluxo de autenticação JWT</h2>
+                </div>
+                <p>Representa o caminho demonstrado no sistema: autenticação, acesso protegido e renovação.</p>
+            </div>
+
+            <div class="jwt-flow">
+                <div class="flow-step">
+                    <span>1</span>
+                    <strong>Login</strong>
+                    <small>Usuário e senha</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <span>2</span>
+                    <strong>Access Token</strong>
+                    <small>JWT gerado</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <span>3</span>
+                    <strong>Endpoint</strong>
+                    <small>Bearer token</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <span>4</span>
+                    <strong>Roles</strong>
+                    <small>Permissão validada</small>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <span>5</span>
+                    <strong>Refresh</strong>
+                    <small>Novo token</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="system-card mb-4">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Controle de acesso</span>
+                    <h2>Autorização por endpoint</h2>
+                </div>
+                <p>Rotas públicas, rotas protegidas por JWT e rotas restritas ao perfil admin.</p>
+            </div>
+
+            <div class="endpoint-grid">
+                <div class="endpoint-card public">
+                    <div class="endpoint-top">
+                        <span class="method post">POST</span>
+                        <span class="endpoint-badge public">Público</span>
+                    </div>
+                    <strong>/Auth/login</strong>
+                    <small>Gera access token e refresh token.</small>
+                </div>
+
+                <div class="endpoint-card public">
+                    <div class="endpoint-top">
+                        <span class="method post">POST</span>
+                        <span class="endpoint-badge public">Público</span>
+                    </div>
+                    <strong>/Auth/refresh</strong>
+                    <small>Renova o access token usando refresh token.</small>
+                </div>
+
+                <div class="endpoint-card protected">
+                    <div class="endpoint-top">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-badge protected">JWT obrigatório</span>
+                    </div>
+                    <strong>/Users</strong>
+                    <small>Lista usuários usando Authorization: Bearer.</small>
+                </div>
+
+                <div class="endpoint-card admin">
+                    <div class="endpoint-top">
+                        <span class="method delete">DELETE</span>
+                        <span class="endpoint-badge admin">Admin</span>
+                    </div>
+                    <strong>/Users</strong>
+                    <small>Remove usuários somente com role admin.</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="system-card h-100">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">Sessão atual</span>
+                            <h2>Tokens</h2>
+                        </div>
+                        <p>Os tokens são exibidos de forma compacta para manter o painel limpo.</p>
+                    </div>
+
+                    <div class="token-summary">
+                        <div class="token-card">
+                            <div>
+                                <span class="token-type access">Access Token</span>
+                                <code>@accessPreview</code>
+                            </div>
+                            <details>
+                                <summary>Ver completo</summary>
+                                <textarea class="form-control token-box mt-2" rows="4" readonly>@Model.AccessToken</textarea>
+                            </details>
+                        </div>
+
+                        <div class="token-card">
+                            <div>
+                                <span class="token-type refresh">Refresh Token</span>
+                                <code>@refreshPreview</code>
+                            </div>
+                            <details>
+                                <summary>Ver completo</summary>
+                                <textarea class="form-control token-box mt-2" rows="3" readonly>@Model.RefreshToken</textarea>
+                            </details>
+                        </div>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="RefreshToken" method="post" class="refresh-panel mt-4">
+                        <input type="hidden" name="RefreshToken" value="@Model.RefreshToken" />
+                        <div>
+                            <strong>Access token expirou?</strong>
+                            <p>Use o refresh token salvo na sessão para gerar um novo access token.</p>
+                        </div>
+                        <button type="submit" class="btn btn-warning">Renovar access token</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="system-card h-100">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">Permissões</span>
+                            <h2>Resumo da role</h2>
+                        </div>
+                    </div>
+
+                    <div class="permission-list">
+                        <div class="permission-item allowed">
+                            <span>OK</span>
+                            <div>
+                                <strong>Acessar dashboard</strong>
+                                <small>Disponível para usuários autenticados.</small>
+                            </div>
+                        </div>
+                        <div class="permission-item allowed">
+                            <span>OK</span>
+                            <div>
+                                <strong>Listar usuários</strong>
+                                <small>Requer token JWT válido.</small>
+                            </div>
+                        </div>
+                        <div class="permission-item @(isAdmin ? "allowed" : "blocked")">
+                            <span>@(isAdmin ? "OK" : "NO")</span>
+                            <div>
+                                <strong>Remover usuário</strong>
+                                <small>@(isAdmin ? "Liberado para admin." : "Bloqueado para role user.")</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="system-card mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="eyebrow">Rota protegida /Users</span>
+                    <h2 class="mb-1">Usuários cadastrados</h2>
+                    <p class="mb-0 text-muted">A listagem usa o access token recebido no login.</p>
+                </div>
+
+                <a asp-controller="Account" asp-action="Register" class="btn btn-success">
+                    Novo usuário
+                </a>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table custom-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>Perfil</th>
+                            <th>Permissão</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Users.Any())
+                        {
+                            foreach (var user in Model.Users)
+                            {
+                                var rowAdmin = string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase);
+                                <tr>
+                                    <td>
+                                        <strong>@user.Username</strong>
+                                    </td>
+                                    <td>
+                                        <span class="role-badge @(rowAdmin ? "admin" : "user")">
+                                            @(rowAdmin ? "Administrador" : "Usuário")
+                                        </span>
+                                    </td>
+                                    <td>@(rowAdmin ? "Acesso total" : "Acesso limitado")</td>
+                                    <td class="text-end">
+                                        @if (isAdmin)
+                                        {
+                                            if (!string.Equals(user.Username, Model.Username, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <form asp-action="DeleteUser" method="post" class="d-inline">
+                                                    <input type="hidden" name="username" value="@user.Username" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                            onclick="return confirm('Deseja realmente remover este usuário?')">
+                                                        Excluir
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Usuário atual</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Somente admin</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Nenhum usuário encontrado.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
